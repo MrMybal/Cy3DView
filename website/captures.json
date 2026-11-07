@@ -1,0 +1,79 @@
+[
+  {
+    "image": "overview.webp",
+    "applicationVersion": "0.6.0",
+    "sample": "samples/studio.obj",
+    "captureMode": "--ui-smoke",
+    "uiLanguage": "en",
+    "width": 1440,
+    "height": 900,
+    "captionSource": "content.mjs",
+    "notes": "Real application frame; supplied synthetic sample; disposable capture folder; no private assets."
+  },
+  {
+    "image": "materials.webp",
+    "applicationVersion": "0.6.0",
+    "sample": "samples/pbr_studio.gltf",
+    "captureMode": "--ui-smoke",
+    "uiLanguage": "en",
+    "width": 1440,
+    "height": 900,
+    "captionSource": "content.mjs",
+    "notes": "Real application frame; supplied synthetic sample; disposable capture folder; no private assets."
+  },
+  {
+    "image": "uv-atlas.webp",
+    "applicationVersion": "0.6.0",
+    "sample": "samples/studio.obj",
+    "captureMode": "--tools-smoke",
+    "uiLanguage": "en",
+    "width": 1440,
+    "height": 900,
+    "captionSource": "content.mjs",
+    "notes": "Real application frame; supplied synthetic sample; disposable capture folder; no private assets."
+  },
+  {
+    "image": "animation.webp",
+    "applicationVersion": "0.6.0",
+    "sample": "samples/animated_flag.glb",
+    "captureMode": "--ui-smoke",
+    "uiLanguage": "en",
+    "width": 1440,
+    "height": 900,
+    "captionSource": "content.mjs",
+    "notes": "Real application frame; supplied synthetic sample; disposable capture folder; no private assets."
+  },
+  {
+    "image": "points.webp",
+    "applicationVersion": "0.6.0",
+    "sample": "samples/colored_cloud.ply",
+    "captureMode": "--ui-smoke",
+    "uiLanguage": "en",
+    "width": 1440,
+    "height": 900,
+    "captionSource": "content.mjs",
+    "notes": "Real application frame; supplied synthetic sample; disposable capture folder; no private assets."
+  },
+  {
+    "image": "splats.webp",
+    "applicationVersion": "0.6.0",
+    "sample": "samples/gaussian_cloud.splat",
+    "captureMode": "--ui-smoke",
+    "uiLanguage": "en",
+    "width": 1440,
+    "height": 900,
+    "captionSource": "content.mjs",
+    "notes": "Real application frame; supplied synthetic sample; disposable capture folder; no private assets."
+  },
+  {
+    "image": "updates.webp",
+    "applicationVersion": "0.6.0",
+    "sample": "samples/studio.obj",
+    "captureMode": "--updates-smoke",
+    "uiLanguage": "en",
+    "width": 1440,
+    "height": 900,
+    "captionSource": "content.mjs",
+    "notes": "Real application frame; supplied synthetic sample; disposable capture folder; no private assets."
+  }
+]

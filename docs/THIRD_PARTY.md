@@ -14,6 +14,13 @@ Les dépendances sont épinglées dans CMake et vérifiées par SHA-256 lors du 
 | GLAD | copie fournie par GLFW 3.4 | MIT/Apache-2.0, en-tête du fichier | Chargement des fonctions OpenGL |
 | RapidJSON | copie fournie par Assimp 6.0.2 | MIT, notice incluse avec Assimp | Lecture des métadonnées GitHub et passerelles |
 | libcurl | bibliothèque système Linux/macOS | curl, voir `licenses/curl.txt` | HTTPS pour la recherche de mises à jour |
+| CyDoc | 0.1.0, révision 93f64486d61dae27a94ae1e5a05a20f6edd99914 | MIT | Compilation du manuel et lecteur HTML hors ligne |
+
+La chaîne documentaire `.CyDocBuild` utilise marked (MIT), Prism (MIT) et esbuild (MIT) ;
+le fichier de verrouillage enregistre leurs versions exactes. esbuild est un outil de compilation.
+Les notices du lecteur et du compilateur documentaire sont conservées dans
+`Documentation/DocData/notices/`, également copié dans le showcase. Le code et les contenus
+propres à Cy3DView conservent leur licence GPL-3.0-only.
 
 L'installeur Windows est produit avec Inno Setup 6.7 ou ultérieur (Jordan Russell et Martijn Laan).
 Ses composants intégrés conservent leur licence Inno Setup : `licenses/Inno-Setup.txt` dans le paquet.

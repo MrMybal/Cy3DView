@@ -1,0 +1,12 @@
+{
+  "name": "Cy3DView",
+  "version": "0.6.0",
+  "defaultLocale": "en",
+  "locales": [{ "code": "en", "label": "English" }, { "code": "fr", "label": "Français" }],
+  "homePage": "overview",
+  "content": "manual",
+  "assets": "assets",
+  "logo": "assets/logo.png",
+  "out": "../Documentation",
+  "modules": ["image", "gallery"]
+}

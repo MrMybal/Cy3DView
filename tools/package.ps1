@@ -3,6 +3,8 @@
 param([ValidateSet('Release','Debug')][string]$Config='Release',[switch]$SkipBuild)
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path $PSScriptRoot -Parent
+& node (Join-Path $projectRoot '.CyDocBuild/build.mjs')
+if($LASTEXITCODE -ne 0){throw 'La generation du manuel a echoue. Installer Node.js 22+ et executer npm ci --prefix .CyDocBuild.'}
 if(-not $SkipBuild){& (Join-Path $projectRoot 'build.ps1') -Config $Config}
 $vswhere="${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vs=& $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath

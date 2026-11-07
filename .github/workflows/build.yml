@@ -11,6 +11,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Manual and showcase
+        shell: bash
+        run: |
+          npm ci --prefix .CyDocBuild --ignore-scripts --no-audit --no-fund
+          node website/build.mjs
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
       - name: Linux dependencies

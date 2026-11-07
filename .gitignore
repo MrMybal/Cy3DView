@@ -1,6 +1,9 @@
 /build/
 /dist/
 /third_party/
+/Documentation/
+node_modules/
+.CyDocBuild/.npm-cache/
 *.user
 imgui.ini
 __pycache__/
