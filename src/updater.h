@@ -8,42 +8,57 @@
 #include <string>
 #include <string_view>
 #include <thread>
-
 namespace cy {
-struct Release {
-    std::string version, notes, asset_url, sha256;
-    uint64_t size = 0;
+inline constexpr auto installerAppId = "mrmybal.cy3dview";
+std::filesystem::path applicationSettingsPath(const std::filesystem::path& installationRoot);
+enum class UpdatePhase {
+    Unmanaged,
+    NeedsRepair,
+    Idle,
+    Starting,
+    AwaitingConfirmation,
+    Confirming,
+    RollbackRequired,
+    Checking,
+    Current,
+    Available,
+    Ready,
+    Failed,
+    Cancelled
 };
-// Accept only stable vMAJOR.MINOR.PATCH releases from this application's repository.
-int compareVersions(std::string_view a, std::string_view b);
-Release parseRelease(std::string_view json, bool windows);
-bool updateHostAllowed(std::string_view url);
-bool verifyUpdateFile(const std::filesystem::path& file, uint64_t size, std::string_view sha256);
-enum class UpdatePhase { Idle, Checking, Current, Available, Downloading, Ready, Failed, Cancelled };
 struct UpdateSnapshot {
-    UpdatePhase phase = UpdatePhase::Idle;
-    Release release;
-    std::string error;
-    uint64_t received = 0;
+    UpdatePhase phase = UpdatePhase::Unmanaged;
+    std::string version, notes, error;
+    bool offline = false, cached = false, mandatory = false;
 };
+// Release selection and verification belong to CyInstaller, not this adapter.
+UpdateSnapshot parseInstallerResult(int exitCode, std::string_view output, std::string_view operation);
 class Updater {
+    std::filesystem::path root_, cli_, ui_;
     mutable std::mutex mutex_;
     UpdateSnapshot state_;
-    std::jthread worker_;
     std::atomic<bool> cancel_{false};
-    std::filesystem::path installer_, temporary_;
+    std::jthread worker_;
     std::function<void()> wake_;
-    void publish(UpdateSnapshot state);
+    bool managed_ = false, started_ = false;
+    void* ui_process_ = nullptr;
+    int ui_pid_ = -1;
+    void publish(UpdateSnapshot);
+    void command(const char*, UpdatePhase, bool automatic = false);
+    bool launchWindow(bool rollback, bool french, std::string& error);
 
   public:
-    explicit Updater(std::function<void()> wake = {}) : wake_(std::move(wake)) {}
+    explicit Updater(std::filesystem::path installationRoot, std::function<void()> wake = {});
     ~Updater();
+    bool managed() const { return managed_; }
+    bool busy() const;
     UpdateSnapshot snapshot() const;
-    void check(std::string version, std::string token = {});
-    void download(std::string token = {});
+    void startup();
+    void confirmHealthy();
+    void check(bool automatic = false);
     void cancel() { cancel_ = true; }
-    // Launches an interactive installer. The caller closes the app only on success.
-    bool install(const std::filesystem::path& appDirectory, bool french, std::string& error);
+    bool showWindow(bool french, std::string& error) { return launchWindow(false, french, error); }
+    bool showRollback(bool french, std::string& error) { return launchWindow(true, french, error); }
     static bool openReleases();
 };
 } // namespace cy

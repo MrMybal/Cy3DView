@@ -2,9 +2,13 @@
 id: materials
 title: Materials and lighting
 description: Inspect PBR maps and control studio illumination.
-section: Viewer
+section: Inspect a scene
 order: 12
-revision: 1
+revision: 2
+parent: formats
+kind: guide
+previous: formats
+next: animation
 ---
 
 ## Studio and material controls {#studio}

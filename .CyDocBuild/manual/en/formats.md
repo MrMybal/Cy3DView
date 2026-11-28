@@ -2,9 +2,12 @@
 id: formats
 title: Formats and external adapters
 description: Meshes, point clouds, splats, USD, Blender and Unreal.
-section: Viewer
+section: Inspect a scene
 order: 11
-revision: 1
+revision: 2
+kind: guide
+previous: navigation
+next: materials
 ---
 
 ## Mesh formats {#mesh}

@@ -2,9 +2,13 @@
 id: navigation
 title: Navigate the scene
 description: Camera, folder explorer and keyboard controls.
-section: Viewer
+section: Start here
 order: 10
-revision: 1
+revision: 2
+parent: overview
+kind: guide
+previous: quickstart
+next: formats
 ---
 
 ## Camera and shortcuts {#camera}

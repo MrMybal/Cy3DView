@@ -4,7 +4,10 @@ title: Plugins et extensions
 description: Installer des lecteurs, exporteurs et petits outils d'édition.
 section: Référence
 order: 30
-sourceRevision: 1
+sourceRevision: 2
+kind: guide
+previous: export
+next: updates
 ---
 
 ## Installer un plugin {#install}

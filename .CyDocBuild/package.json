@@ -1,14 +1,17 @@
 {
   "name": "cy3dview-documentation",
-  "version": "0.6.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "check": "node build.mjs"
+    "check": "node build.mjs check",
+    "check:browser": "node browser-check.mjs"
   },
   "dependencies": {
-    "cydoc": "file:vendor/cydoc-0.1.0.tgz"
+    "cydoc": "file:vendor/cydoc-0.2.0.tgz"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

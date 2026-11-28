@@ -1,4 +1,4 @@
-# Cy3DView 0.6.0
+# Cy3DView 0.8.0
 
 Native 3D viewer by Cyberalien, licensed under GNU GPL version 3 only.
 

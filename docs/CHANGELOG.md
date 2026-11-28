@@ -1,5 +1,18 @@
 # Évolutions
 
+## 0.8.0 — 29 novembre 2026
+
+- Moteur CyInstaller publié et mode GitHub explicite : HTTPS et SHA-256, sans signature de release ni clé à fournir.
+- Installateurs Windows x64 et Linux x64 (.run et .deb), ainsi que portables autonomes sur les deux systèmes.
+- Mises à jour et retour arrière propres à chaque copie portable après déplacement, avec conservation des préférences et données.
+- Configuration XDG par utilisateur pour le .deb ; APT installe le paquet GitHub local vérifié sans dépôt éditeur supplémentaire.
+- Manuel CyDoc 0.2.0 complet en anglais/français, tutoriels, diagnostics et procédure distincte pour les installations locales 0.7.0 déjà signées.
+
+## 0.7.0 — développement local, non publié
+
+- Première intégration CyInstaller Windows/Linux avec politique Ed25519. Une installation ayant adopté cette confiance refuse le retour au mode GitHub par mise à jour ordinaire.
+- Préservation du travail en mémoire lors des demandes de fermeture et confirmation du démarrage après initialisation.
+
 ## 0.6.0 — 3 octobre 2026
 
 - Conversion vers GLB, glTF + BIN, FBX binaire/ASCII, OBJ + MTL, STL et PLY binaires.

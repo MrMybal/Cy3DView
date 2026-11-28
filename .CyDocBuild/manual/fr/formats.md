@@ -2,9 +2,12 @@
 id: formats
 title: Formats et passerelles externes
 description: Maillages, points, splats, USD, Blender et Unreal.
-section: Visionneuse
+section: Examiner une scène
 order: 11
-sourceRevision: 1
+sourceRevision: 2
+kind: guide
+previous: navigation
+next: materials
 ---
 
 ## Formats de maillage {#mesh}

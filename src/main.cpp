@@ -12,6 +12,9 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 #include <chrono>
+#ifdef __linux__
+#include <csignal>
+#endif
 #include <future>
 #include <iostream>
 #include <fstream>
@@ -31,6 +34,11 @@
 #include <unistd.h>
 #endif
 namespace cy {
+#ifdef __linux__
+// The engine uses SIGTERM; only the UI thread may decide whether edits can be discarded.
+std::atomic<bool> closeSignal{false};
+static_assert(std::atomic<bool>::is_always_lock_free);
+#endif
 fs::path executablePath(const char* arg) {
     (void)arg;
 #ifdef _WIN32
@@ -71,9 +79,11 @@ class App {
     EditorUI editor_;
     fs::path executable_, requested_, current_, directory_;
     Localization localization_;
-    Updater updater_{[] { glfwPostEmptyEvent(); }};
+    Updater& updater_;
+    std::string updated_from_;
+    bool close_requested_ = false, close_confirmed_ = false, startup_reported_ = false;
+    bool close_modal_visible_ = false;
     bool updates_ = false;
-    char update_token_[257]{};
     std::string update_error_;
     bool persist_language_ = true;
     const char* tr(const char* english) const { return localization_.text(english); }
@@ -418,6 +428,28 @@ class App {
         }
     }
     void popups() {
+        close_modal_visible_ = false;
+        if (close_requested_) {
+            ImGui::OpenPopup(label("Close Cy3DView?"));
+            close_requested_ = false;
+        }
+        if (ImGui::BeginPopupModal(label("Close Cy3DView?"), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+            close_modal_visible_ = true;
+            ImGui::TextWrapped("%s", tr("Changes are in memory. Export the modified scene before closing."));
+            if (editor_.busy())
+                ImGui::TextWrapped("%s", tr("Wait for the current tool or export to finish."));
+            if (ImGui::Button(label("Keep app open")))
+                ImGui::CloseCurrentPopup();
+            ImGui::SameLine();
+            ImGui::BeginDisabled(editor_.busy());
+            if (ImGui::Button(label("Discard changes and close"))) {
+                close_confirmed_ = true;
+                glfwSetWindowShouldClose(window_, GLFW_TRUE);
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndDisabled();
+            ImGui::EndPopup();
+        }
         if (updates_) {
             ImGui::OpenPopup(label("Updates"));
             updates_ = false;
@@ -425,81 +457,50 @@ class App {
         ImGui::SetNextWindowSize({580, 0}, ImGuiCond_Appearing);
         if (ImGui::BeginPopupModal(label("Updates"), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
             auto update = updater_.snapshot();
-            bool busy = update.phase == UpdatePhase::Checking || update.phase == UpdatePhase::Downloading;
+            const bool busy = updater_.busy();
             ImGui::Text(tr("Installed version: %s"), CY3D_VERSION);
-            if (update.phase == UpdatePhase::Idle)
-                ImGui::TextWrapped("%s", tr("Check GitHub for the latest stable version."));
-            if (update.phase == UpdatePhase::Checking) {
-                const char* frames[]{"|", "/", "-", "\\"};
-                ImGui::Text("%s  %s", frames[static_cast<int>(ImGui::GetTime() * 8) % 4],
-                            tr("Checking for updates..."));
-            }
-            if (update.phase == UpdatePhase::Current)
-                ImGui::TextWrapped("%s", tr("You have the latest version."));
-            if (update.phase == UpdatePhase::Available || update.phase == UpdatePhase::Downloading ||
-                update.phase == UpdatePhase::Ready) {
-                ImGui::Text(tr("New version: %s"), update.release.version.c_str());
-                if (!update.release.notes.empty()) {
-                    ImGui::BeginChild("release-notes", {0, 145}, true);
-                    ImGui::TextWrapped("%s", update.release.notes.c_str());
-                    ImGui::EndChild();
-                }
-#ifdef _WIN32
-                if (update.phase == UpdatePhase::Available && ImGui::Button(label("Download update")))
-                    updater_.download(update_token_);
-                if (update.phase == UpdatePhase::Downloading) {
-                    auto progress =
-                        update.release.size ? static_cast<float>(update.received) / update.release.size : 0.f;
-                    ImGui::ProgressBar(progress, {-1, 22});
-                    ImGui::Text(tr("Downloading and verifying... %.1f / %.1f MiB"),
-                                update.received / 1048576., update.release.size / 1048576.);
-                }
-                if (update.phase == UpdatePhase::Ready) {
-                    ImGui::TextWrapped(
-                        "%s", tr("Download verified. The app will close and the installer will open in the "
-                                 "current folder. Preferences and additional plugins are kept."));
-                    if (ImGui::Button(label("Close app and install"))) {
-                        if (updater_.install(executable_.parent_path(),
-                                             localization_.language == Language::French, update_error_))
-                            glfwSetWindowShouldClose(window_, GLFW_TRUE);
+            if (!updated_from_.empty())
+                ImGui::Text(tr("Updated from %s"), updated_from_.c_str());
+            if (!updater_.managed()) {
+                ImGui::TextWrapped("%s", tr("Use the official CyInstaller setup or complete portable "
+                                            "archive to install or restore this copy."));
+            } else {
+                ImGui::TextWrapped("%s",
+                                   tr("CyInstaller verifies GitHub downloads with HTTPS and SHA-256, "
+                                      "and handles updates and rollback."));
+                if (busy)
+                    ImGui::TextWrapped("%s", tr("CyInstaller is working..."));
+                if (update.phase == UpdatePhase::Current)
+                    ImGui::TextWrapped("%s", tr("You have the latest version."));
+                if (update.phase == UpdatePhase::Available || update.phase == UpdatePhase::Ready) {
+                    ImGui::Text(tr("New version: %s"), update.version.c_str());
+                    if (!update.notes.empty()) {
+                        ImGui::BeginChild("release-notes", {0, 145}, true);
+                        ImGui::TextWrapped("%s", update.notes.c_str());
+                        ImGui::EndChild();
                     }
                 }
-#else
-                ImGui::TextWrapped("%s", tr("Download the package for your system from the release page."));
-#endif
+                if (update.offline || update.cached)
+                    ImGui::TextWrapped(
+                        "%s", tr("Cached CyInstaller result; the release source was not refreshed."));
+                ImGui::BeginDisabled(busy);
+                if (ImGui::Button(label("Check for updates"))) {
+                    update_error_.clear();
+                    updater_.check();
+                }
+                ImGui::SameLine();
+                if (ImGui::Button(label("Open CyInstaller")))
+                    updater_.showWindow(localization_.language == Language::French, update_error_);
+                ImGui::EndDisabled();
+                if (update.phase == UpdatePhase::Checking && ImGui::Button(label("Cancel")))
+                    updater_.cancel();
             }
-            if (update.phase == UpdatePhase::Cancelled)
-                ImGui::TextWrapped("%s", tr("Update cancelled."));
             if (!update.error.empty())
                 ImGui::TextWrapped("%s", localization_.diagnostic(update.error).c_str());
             if (!update_error_.empty())
                 ImGui::TextWrapped("%s", localization_.diagnostic(update_error_).c_str());
-            if (ImGui::CollapsingHeader(label("Private repository access (optional)"))) {
-                ImGui::TextWrapped(
-                    "%s",
-                    tr("Only needed while the repository is private. Use a GitHub token with Contents: read "
-                       "access to Cy3DView. It stays in memory for this session and is never saved."));
-                ImGui::BeginDisabled(busy);
-                ImGui::SetNextItemWidth(-1);
-                ImGui::InputText("##github-token", update_token_, sizeof(update_token_),
-                                 ImGuiInputTextFlags_Password);
-                ImGui::EndDisabled();
-            }
-            ImGui::Separator();
-            ImGui::BeginDisabled(busy);
-            if (ImGui::Button(label("Check for updates"))) {
-                update_error_.clear();
-                updater_.check(CY3D_VERSION, update_token_);
-            }
-            ImGui::EndDisabled();
-            ImGui::SameLine();
             if (ImGui::Button(label("GitHub releases")))
                 Updater::openReleases();
-            if (busy) {
-                ImGui::SameLine();
-                if (ImGui::Button(label("Cancel")))
-                    updater_.cancel();
-            }
             ImGui::SameLine();
             if (ImGui::Button(label("Close")))
                 ImGui::CloseCurrentPopup();
@@ -585,10 +586,11 @@ class App {
 
   public:
     App(GLFWwindow* window, Plugins& plugins, const fs::path& executable, const Localization& localization,
-        bool persistLanguage = true)
+        bool persistLanguage, Updater& updater, std::string updatedFrom)
         : window_(window), plugins_(plugins), loader_(plugins, [] { glfwPostEmptyEvent(); }),
           branding_(window), editor_(executable.parent_path() / "plugins", [] { glfwPostEmptyEvent(); }),
-          executable_(executable), localization_(localization), persist_language_(persistLanguage) {
+          executable_(executable), localization_(localization), updater_(updater),
+          updated_from_(std::move(updatedFrom)), persist_language_(persistLanguage) {
         glfwSetWindowUserPointer(window_, this);
         glfwSetDropCallback(window_, [](GLFWwindow* w, int count, const char** files) {
             if (count)
@@ -601,16 +603,49 @@ class App {
             *scan_cancel_ = true;
     }
     void run(const fs::path& initial, const fs::path& screenshot = {}, bool captureLoading = false,
-             bool showUpdates = false, bool showTools = false) {
-        updates_ = showUpdates;
+             bool showUpdates = false, bool showTools = false, bool managedSmoke = false,
+             bool closeSmoke = false) {
+        updates_ = showUpdates || !updated_from_.empty();
         if (!initial.empty())
             open(initial);
         auto last = std::chrono::steady_clock::now();
         int warmup = 4;
         int screenshotFrames = 0;
         auto screenshotDeadline = last + std::chrono::seconds(300);
+        const auto minimumCaptureTime = last + std::chrono::seconds(managedSmoke ? 4 : 0);
         int loadingCaptures = 0;
-        while (!glfwWindowShouldClose(window_)) {
+        bool closeTestRequested = false;
+        for (;;) {
+#ifdef __linux__
+            if (closeSmoke && !closeTestRequested && editor_.dirty() && !editor_.busy() && !staged_scene_) {
+                closeTestRequested = true;
+                std::raise(SIGTERM);
+            }
+            if (closeSignal.exchange(false, std::memory_order_relaxed)) {
+                glfwSetWindowShouldClose(window_, GLFW_TRUE);
+            }
+#endif
+            if (glfwWindowShouldClose(window_)) {
+                if (!close_confirmed_ && (editor_.dirty() || editor_.busy())) {
+                    glfwSetWindowShouldClose(window_, GLFW_FALSE);
+                    close_requested_ = true;
+                } else
+                    break;
+            }
+            const auto startupState = updater_.snapshot();
+            if (managedSmoke && startupState.phase == UpdatePhase::Failed)
+                throw std::runtime_error(startupState.error);
+            if (startupState.phase == UpdatePhase::RollbackRequired && !startup_reported_) {
+                startup_reported_ = true;
+                if (updater_.showRollback(localization_.language == Language::French, update_error_))
+                    glfwSetWindowShouldClose(window_, GLFW_TRUE);
+                else
+                    updates_ = true;
+            }
+            if (startupState.phase == UpdatePhase::Failed && !startup_reported_) {
+                startup_reported_ = true;
+                updates_ = true;
+            }
             if (scan_.valid() && scan_.wait_for(std::chrono::milliseconds(0)) == std::future_status::ready) {
                 auto result = scan_.get();
                 if (nextScan_.empty()) {
@@ -762,7 +797,7 @@ class App {
                                           language == localization_.language)) {
                         localization_.language = language;
                         if (persist_language_ &&
-                            !localization_.save(executable_.parent_path() / "Cy3DView.ini"))
+                            !localization_.save(applicationSettingsPath(executable_.parent_path())))
                             error_ = "Could not save language preference.";
                     }
                 }
@@ -932,7 +967,11 @@ class App {
                 }
                 if (!error_.empty())
                     throw std::runtime_error(error_);
-                if (!loading_ && !staged_scene_ && !editor_.busy() && !scan_.valid() &&
+                if (!loading_ && !staged_scene_ && !editor_.busy() && !scan_.valid() && !updater_.busy() &&
+                    updater_.snapshot().phase != UpdatePhase::AwaitingConfirmation &&
+                    now >= minimumCaptureTime &&
+                    (!closeSmoke || (closeTestRequested && editor_.dirty() &&
+                                     !glfwWindowShouldClose(window_) && close_modal_visible_)) &&
                     ++screenshotFrames >= 8) {
                     if (!Renderer::saveWindow(screenshot, framebufferW, framebufferH))
                         throw std::runtime_error("Capture UI impossible");
@@ -942,10 +981,9 @@ class App {
                     throw std::runtime_error("Delai de capture UI depasse");
             }
             glfwSwapBuffers(window_);
+            updater_.confirmHealthy();
             bool active = navigating || spin_ || ImGui::IsAnyItemActive() || io.WantTextInput || loading_ ||
-                          scan_.valid() || editor_.busy() ||
-                          updater_.snapshot().phase == UpdatePhase::Checking ||
-                          updater_.snapshot().phase == UpdatePhase::Downloading;
+                          scan_.valid() || editor_.busy() || updater_.busy();
             if (warmup > 0) {
                 --warmup;
                 glfwPollEvents();
@@ -956,7 +994,12 @@ class App {
             else if (active || !screenshot.empty())
                 glfwWaitEventsTimeout(1. / 30);
             else
+#ifdef __linux__
+                // An async signal must be handled on the UI thread even while the scene is idle.
+                glfwWaitEventsTimeout(.25);
+#else
                 glfwWaitEvents();
+#endif
         }
     }
 };
@@ -1009,13 +1052,29 @@ int main(int argc, char** argv) {
     (void)argc;
     auto executable = executablePath(argv[0]);
     Localization localization;
+    std::string updatedFrom;
+    for (size_t i = 0; i < args.size();) {
+        if (args[i] != "--cy-updated-from") {
+            ++i;
+            continue;
+        }
+        if (i + 1 >= args.size() || args[i + 1].empty() || args[i + 1].size() > 128 ||
+            args[i + 1].starts_with("--")) {
+            std::cerr << "--cy-updated-from requires a version\n";
+            return 2;
+        }
+        updatedFrom = args[i + 1];
+        args.erase(args.begin() + i, args.begin() + i + 2);
+    }
+    const bool managedSmoke = std::find(args.begin(), args.end(), "--managed-smoke") != args.end();
     // Smoke runs are deterministic and never read or change personal preferences.
     bool diagnosticRun = std::any_of(args.begin(), args.end(), [](const auto& arg) {
         return arg == "--smoke" || arg == "--ui-smoke" || arg == "--loading-smoke" ||
-               arg == "--updates-smoke" || arg == "--tools-smoke";
+               arg == "--updates-smoke" || arg == "--tools-smoke" || arg == "--managed-smoke" ||
+               arg == "--close-smoke";
     });
     if (!diagnosticRun)
-        localization.load(executable.parent_path() / "Cy3DView.ini");
+        localization.load(applicationSettingsPath(executable.parent_path()));
 #ifdef _WIN32
     // Keep the installation mutex until process exit, including GPU/DLL cleanup.
     if (!diagnosticRun)
@@ -1033,15 +1092,34 @@ int main(int argc, char** argv) {
         localization.language = args[i + 1] == "fr" ? Language::French : Language::English;
         args.erase(args.begin() + i, args.begin() + i + 2);
     }
+#ifdef __linux__
+    std::signal(SIGTERM, [](int) { closeSignal.store(true, std::memory_order_relaxed); });
+#endif
+    std::atomic<bool> eventsReady{false};
+    Updater updater(executable.parent_path(), [&] {
+        if (eventsReady)
+            glfwPostEmptyEvent();
+    });
+    if (!diagnosticRun || managedSmoke)
+        updater.startup();
     Plugins plugins(executable.parent_path() / "plugins");
     bool smoke = !args.empty() && args[0] == "--smoke",
          loadingSmoke = !args.empty() && args[0] == "--loading-smoke";
-    bool toolsSmoke = !args.empty() && args[0] == "--tools-smoke";
+    bool closeSmoke = !args.empty() && args[0] == "--close-smoke";
+#ifndef __linux__
+    if (closeSmoke) {
+        std::cerr << "--close-smoke is a Linux signal regression test\n";
+        return 1;
+    }
+#endif
+    bool toolsSmoke = !args.empty() && (args[0] == "--tools-smoke" || closeSmoke);
     bool updatesSmoke = !args.empty() && args[0] == "--updates-smoke";
-    bool uiSmoke = !args.empty() && (args[0] == "--ui-smoke" || loadingSmoke || updatesSmoke || toolsSmoke);
+    bool uiSmoke = !args.empty() &&
+                   (args[0] == "--ui-smoke" || loadingSmoke || updatesSmoke || toolsSmoke || managedSmoke);
     glfwSetErrorCallback([](int, const char* error) { std::cerr << error << '\n'; });
     if (!glfwInit())
         return 1;
+    eventsReady = true;
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
@@ -1051,6 +1129,7 @@ int main(int argc, char** argv) {
         glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
     auto window = glfwCreateWindow(1440, 900, "Cy3DView", nullptr, nullptr);
     if (!window) {
+        eventsReady = false;
         glfwTerminate();
         return 1;
     }
@@ -1059,6 +1138,7 @@ int main(int argc, char** argv) {
     glfwSwapInterval(1);
     if (!gladLoadGL(reinterpret_cast<GLADloadfunc>(glfwGetProcAddress))) {
         glfwDestroyWindow(window);
+        eventsReady = false;
         glfwTerminate();
         return 1;
     }
@@ -1087,9 +1167,10 @@ int main(int argc, char** argv) {
             if (uiSmoke && args.size() != 3)
                 throw std::runtime_error("--ui-smoke modele sortie.png");
             {
-                App app(window, plugins, executable, localization, !diagnosticRun);
+                App app(window, plugins, executable, localization, !diagnosticRun, updater, updatedFrom);
                 app.run(args.empty() ? fs::path{} : path(args[uiSmoke ? 1 : 0]),
-                        uiSmoke ? path(args[2]) : fs::path{}, loadingSmoke, updatesSmoke, toolsSmoke);
+                        uiSmoke ? path(args[2]) : fs::path{}, loadingSmoke, updatesSmoke, toolsSmoke,
+                        managedSmoke, closeSmoke);
             }
             ImGui_ImplOpenGL3_Shutdown();
             ImGui_ImplGlfw_Shutdown();
@@ -1106,6 +1187,7 @@ int main(int argc, char** argv) {
 #endif
     }
     glfwDestroyWindow(window);
+    eventsReady = false;
     glfwTerminate();
     return status;
 }

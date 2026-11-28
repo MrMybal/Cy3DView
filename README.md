@@ -12,8 +12,8 @@
     </td>
     <td width="300" align="right" valign="top">
       <p><sub>Application license</sub><br><a href="LICENSE"><strong>GNU GPL v3.0 only</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.6.0</strong></a><br><strong>RELEASE AVAILABLE</strong></p>
-      <p><a href="https://github.com/MrMybal/Cy3DView/releases/tag/v0.6.0"><strong>Download</strong></a><br><sub>Windows x64</sub></p>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.8.0</strong></a><br><strong>RELEASE</strong></p>
+      <p><a href="https://github.com/MrMybal/Cy3DView/releases/tag/v0.8.0"><strong>Download</strong></a><br><sub>Windows x64</sub></p>
     </td>
   </tr>
 </table>
@@ -23,7 +23,7 @@
 
 A native **3D model viewer** for inspecting meshes, PBR materials, animations, point clouds and Gaussian splats. Convert a loaded scene and generate UV atlases through plugins. Inspired by CyImgView's approach to fast, extensible viewing, with its own C++/OpenGL implementation.
 
-> **0.6.0 · Windows release available.** FBX export and USD import are experimental. Read the [version notes and limits](VERSION.md). The local showcase and HTML manual above are generated with the [documentation build](#documentation-and-showcase).
+> **0.8.0.** Windows/Linux x64 installers and autonomous portable editions use CyInstaller in explicit GitHub mode (HTTPS and SHA-256, without release signatures). FBX export and USD import remain experimental. Read the [version notes](VERSION.md).
 
 [![Cy3DView displaying the supplied turquoise knot, explorer and model information](website/assets/screenshots/overview.webp)](website/assets/screenshots/overview.webp)
 
@@ -37,6 +37,9 @@ The built-in studio renders metallic/roughness PBR with normal, occlusion and em
 
 [![The real xatlas panel with its generated knot atlas](website/assets/screenshots/uv-atlas.webp)](website/assets/screenshots/uv-atlas.webp)
 
+<a id="conversion-et-outils"></a>
+<a id="fonctions-disponibles"></a>
+
 ## Features and formats
 
 - **Mesh readers:** OBJ/MTL, FBX, glTF/GLB, STL, PLY, Collada, 3DS, 3MF and more through Assimp. The Plugins panel lists the compiled extensions; not every format variant is supported.
@@ -48,19 +51,28 @@ The built-in studio renders metallic/roughness PBR with normal, occlusion and em
 
 ---
 
+<a id="lancer"></a>
+
 ## Installation
 
-The published 0.6.0 packages are **Windows x64**. An **OpenGL 3.3 core** driver is required. Linux/macOS can be built from source; no native installers for them are attached to this release.
+Open the [0.8.0 release](https://github.com/MrMybal/Cy3DView/releases/tag/v0.8.0). OpenGL 3.3 core is required. Linux binaries target Ubuntu 24.04 x64 / glibc 2.39+; macOS remains a source build.
 
-1. Download the [Windows installer](https://github.com/MrMybal/Cy3DView/releases/download/v0.6.0/Cy3DView-0.6.0-win64-setup.exe) or [portable ZIP](https://github.com/MrMybal/Cy3DView/releases/download/v0.6.0/Cy3DView-0.6.0-win64.zip).
-2. Run the English/French per-user installer, or extract the entire ZIP. Keep `plugins/` beside `Cy3DView.exe`.
-3. Start Cy3DView and open your model or an example in `samples/`.
+| Platform | Installed | Autonomous portable |
+| --- | --- | --- |
+| Windows x64 | [Offline EXE](https://github.com/MrMybal/Cy3DView/releases/download/v0.8.0/Cy3DView-0.8.0-win-x64-setup.exe) | [Complete ZIP](https://github.com/MrMybal/Cy3DView/releases/download/v0.8.0/Cy3DView-0.8.0-win-x64-portable.zip) |
+| Linux x64 | [Per-user RUN](https://github.com/MrMybal/Cy3DView/releases/download/v0.8.0/Cy3DView-0.8.0-linux-x64-setup.run) · [System DEB](https://github.com/MrMybal/Cy3DView/releases/download/v0.8.0/Cy3DView-0.8.0-linux-x64.deb) | [Complete ZIP](https://github.com/MrMybal/Cy3DView/releases/download/v0.8.0/Cy3DView-0.8.0-linux-x64-portable.zip) |
 
-**Updates → Check for updates** checks GitHub manually. Windows downloads are verified by size and SHA-256 before opening the installer. Upgrades preserve preferences and additional plugins. Viewing models does not require an account or connection.
+Run the offline setup in an empty destination, or extract the complete portable ZIP into a writable folder. Keep `plugins/`, `_cyinstall/` and the bundled updater together. The portable edition updates itself and remains autonomous after moving its entire folder. `*-portable-payload.zip` is for the updater, not initial installation.
+
+The application and its bundled updater use GitHub/HTTPS/SHA-256 with **no Ed25519 signature**. Preferences and additional plugins are preserved. Legacy 0.6.0 users need a first setup/archive in a distinct folder. Local signed 0.7.0 installations cannot downgrade their trust policy through ordinary updates; use the [migration guide](docs/CYINSTALLER.md). The .deb uses APT to install a verified local GitHub package and adds no publisher repository. See the [Linux guide](docs/LINUX.md).
+
+<a id="compiler"></a>
+<a id="vérifier-et-mesurer"></a>
+<a id="distribuer"></a>
 
 ## Source, build and required libraries
 
-C++20, CMake 3.24+, Python 3 and Ninja are required. Windows uses the Visual Studio 2022 C++ workload. Linux additionally needs X11/OpenGL and libcurl development packages; macOS uses Xcode tools and system OpenGL, which Apple has deprecated.
+C++20, CMake 3.24+, Python 3 and Ninja are required. Windows uses the Visual Studio 2022 C++ workload. Linux additionally needs X11/OpenGL development packages; macOS uses Xcode tools and system OpenGL, which Apple has deprecated.
 
 ```sh
 git clone https://github.com/MrMybal/Cy3DView.git
@@ -94,9 +106,19 @@ node website/preview.mjs
 
 The preview serves `http://127.0.0.1:4173/Cy3DView/`. The generated entries are `dist/website/index.html` and `Documentation/Documentation.html`; both use local assets. The showcase includes the complete manual under `manual/`. See [build and preview instructions](website/README.md) and [manual authoring](.CyDocBuild/README.md). No hosting or deployment is performed by these commands.
 
-`tools/package.ps1` regenerates the manual before packaging. After generation, `cmake --install` includes `Documentation/` in future application packages. Previously published 0.6.0 downloads are unchanged.
+`tools/package.ps1` regenerates the manual before packaging. After generation, `cmake --install` includes `Documentation/` in future application packages. The release also offers a [standalone offline manual ZIP](https://github.com/MrMybal/Cy3DView/releases/download/v0.8.0/Cy3DView-0.8.0-Documentation.zip): extract it completely and open `Documentation.html`.
+
+The manual uses **CyDoc 0.2.0**, pinned to [9837f81](https://github.com/MrMybal/CyDoc/commit/9837f815cdaa67e3206f68e15d04f4700f040dbf). Open `Documentation/Documentation.html` directly for complete English/French editions, a topic tree, guided reading paths, search, illustrations and diagnostics. Start with the [first-model tutorial](Documentation/Documentation.html#/en/quickstart/open), [UV atlas](Documentation/Documentation.html#/en/uv-atlas/generate), or [troubleshooting](Documentation/Documentation.html#/en/troubleshooting/opening). Ship the complete `Documentation/` directory; assistant guidance remains in its separate `DocAI.md` sidecar.
+
+To generate and verify only the offline manual:
+
+```sh
+npm run check --prefix .CyDocBuild
+```
 
 ---
+
+<a id="licence"></a>
 
 ## License
 
@@ -114,14 +136,13 @@ Cy3DView is distributed under **[GNU GPL version 3 only](LICENSE)** (`GPL-3.0-on
 | [GLAD](https://github.com/Dav1dde/glad) | [MIT / Apache-2.0](docs/THIRD_PARTY.md) | OpenGL loading |
 | [xatlas](https://github.com/jpcy/xatlas) | [MIT](docs/THIRD_PARTY.md) | UV atlas plugin |
 | [RapidJSON](https://github.com/Tencent/rapidjson) | [MIT](docs/THIRD_PARTY.md) | Metadata and adapters |
-| [libcurl](https://curl.se) | [curl](docs/THIRD_PARTY.md) | System HTTPS on Linux/macOS |
-| [Inno Setup](https://jrsoftware.org/isinfo.php) | [Inno Setup](docs/THIRD_PARTY.md) | Windows installer build and components |
+| [CyInstaller (private source)](https://github.com/MrMybal/CyInstaller) | [MIT](docs/CYINSTALLER_LICENSE.txt) | Installer / updater |
 | [CyDoc](https://github.com/MrMybal/CyDoc) | [MIT](docs/THIRD_PARTY.md) | Documentation compiler and HTML reader |
 
 This table is an index; retain the [complete third-party notices](docs/THIRD_PARTY.md) shipped with the program. Blender and Unreal Editor are optional external applications. CyDoc does not change the application's GPL license.
 
 ## References
 
-- [0.6.0 notes and limits](VERSION.md) · [Full history, French](docs/CHANGELOG.md)
+- [Version notes and limits](VERSION.md) · [Full history, French](docs/CHANGELOG.md)
 - [Build the showcase and manual](website/README.md)
 - [Repository](https://github.com/MrMybal/Cy3DView) · [Report an issue](https://github.com/MrMybal/Cy3DView/issues)

@@ -4,7 +4,10 @@ title: Licence et crédits
 description: Licence du logiciel, notices tierces et exemples.
 section: Référence
 order: 33
-sourceRevision: 1
+sourceRevision: 2
+kind: guide
+previous: troubleshooting
+next:
 ---
 
 ## Licence du logiciel {#application}
@@ -15,6 +18,6 @@ La visionneuse s'inspire de l'approche de CyImgView pour une visualisation rapid
 
 ## Composants tiers {#components}
 
-Le dossier `licenses` du logiciel contient les notices des dépendances. Les principaux composants sont GLFW (zlib/libpng), Dear ImGui et xatlas (MIT), Assimp (BSD-3-Clause et notices des composants inclus), tinyusdz (Apache-2.0 et notices incluses), stb (choix MIT/domaine public), GLAD (MIT/Apache-2.0) et RapidJSON (MIT). Linux/macOS utilisent libcurl système pour HTTPS ; Windows utilise WinHTTP et BCrypt. L'installeur Windows comprend des composants Inno Setup sous leurs conditions propres.
+Le dossier `licenses` du logiciel contient les notices des dépendances. Les principaux composants sont GLFW (zlib/libpng), Dear ImGui et xatlas (MIT), Assimp (BSD-3-Clause et notices des composants inclus), tinyusdz (Apache-2.0 et notices incluses), stb (choix MIT/domaine public), GLAD (MIT/Apache-2.0) et RapidJSON (MIT). La version 0.7.0 confie installation et mises à jour à CyInstaller (MIT) ; ses composants conservent leurs propres notices. L'ancien setup Windows 0.6.0 utilise Inno Setup sous ses conditions propres.
 
 Ce manuel HTML utilise CyDoc sous MIT, avec conservation des notices du lecteur. La licence de CyDoc ne modifie pas la GPL de Cy3DView. Blender et Unreal Editor sont des applications externes facultatives, absentes de la distribution. Leurs licences s'appliquent séparément. Conservez les notices tierces complètes lors de la redistribution du logiciel ou de sa documentation.

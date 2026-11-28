@@ -1,6 +1,6 @@
 # Cy3DView showcase
 
-Maintained inputs for the bilingual static showcase. The generated site is `dist/website/`; it is ignored by Git and must not be edited by hand. The native application version remains 0.6.0. Existing release binaries are unchanged.
+Maintained inputs for the bilingual static showcase. The generated site is `dist/website/`; it is ignored by Git and must not be edited by hand. The published application version is 0.8.0, with Windows/Linux installers and autonomous portable archives.
 
 ## Build and preview
 
@@ -37,6 +37,8 @@ node website/verify.mjs
 | `verify.mjs` | Artifact/link/translation checks |
 
 The build also generates `Documentation/` from `.CyDocBuild/` and copies its complete reader into `dist/website/manual/`. Documentation links use existing page and anchor IDs. Never replace that reader with Markdown views or edit its generated bundles to fix content.
+
+The reader is CyDoc 0.2.0 (commit `9837f81`), supplied by the local archive and lockfile in `.CyDocBuild/`. Both language editions contain 13 pages, including the first-model tutorial, explicit reading paths, a conversion diagram and an interactive diagnostic graph with a text alternative. To regenerate and check only the manual, use `npm run check --prefix .CyDocBuild`. Open `Documentation/Documentation.html` directly without the showcase preview server. The standalone manual keeps assistant instructions in `DocAI.md`, outside user navigation and search.
 
 ## Readme and hosting
 

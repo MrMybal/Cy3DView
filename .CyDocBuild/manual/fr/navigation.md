@@ -2,9 +2,13 @@
 id: navigation
 title: Naviguer dans la scène
 description: Caméra, explorateur et commandes clavier.
-section: Visionneuse
+section: Pour commencer
 order: 10
-sourceRevision: 1
+sourceRevision: 2
+parent: overview
+kind: guide
+previous: quickstart
+next: formats
 ---
 
 ## Caméra et raccourcis {#camera}

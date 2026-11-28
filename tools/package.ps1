@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Cyberalien
-param([ValidateSet('Release','Debug')][string]$Config='Release',[switch]$SkipBuild)
+param([ValidateSet('Release','Debug')][string]$Config='Release',[switch]$SkipBuild,
+      [string]$EngineDir=$env:CYINSTALLER_ENGINE_DIR,[string]$Previous='')
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path $PSScriptRoot -Parent
 & node (Join-Path $projectRoot '.CyDocBuild/build.mjs')
@@ -37,7 +38,4 @@ $projectDefinition=Get-Content (Join-Path $projectRoot 'CMakeLists.txt') -Raw
 $match=[regex]::Match($projectDefinition,'project\(Cy3DView VERSION ([0-9.]+)')
 if(-not $match.Success){throw 'Version du projet introuvable.'}
 $version=$match.Groups[1].Value
-$archive=Join-Path $projectRoot "dist\Cy3DView-$version-win64.zip"
-Compress-Archive -Path $portable -DestinationPath $archive -Force
-Write-Host "Version portable verifiee -> $archive"
-& (Join-Path $PSScriptRoot 'build_installer.ps1')
+& (Join-Path $PSScriptRoot 'build_installer.ps1') -EngineDir $EngineDir -PackageDir $portable -Previous $Previous

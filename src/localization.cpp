@@ -74,6 +74,11 @@ void Localization::load(const std::filesystem::path& file) {
     }
 }
 bool Localization::save(const std::filesystem::path& file) const {
+    std::error_code ec;
+    if (!file.parent_path().empty())
+        std::filesystem::create_directories(file.parent_path(), ec);
+    if (ec)
+        return false;
     std::ofstream output(file, std::ios::trunc);
     output << "[Cy3DView]\nlanguage=" << (language == Language::French ? "fr" : "en") << '\n';
     output.close();

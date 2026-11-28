@@ -4,7 +4,10 @@ title: Plugins and extensions
 description: Install readers, exporters and small editing tools.
 section: Reference
 order: 30
-revision: 1
+revision: 2
+kind: guide
+previous: export
+next: updates
 ---
 
 ## Install a plugin {#install}

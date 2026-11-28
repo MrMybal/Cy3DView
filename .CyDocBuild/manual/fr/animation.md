@@ -2,12 +2,18 @@
 id: animation
 title: Animations et squelettes
 description: Choisir un clip, parcourir le temps et examiner le skinning.
-section: Visionneuse
+section: Examiner une scène
 order: 13
-sourceRevision: 1
+sourceRevision: 2
+parent: formats
+kind: guide
+previous: materials
+next: uv-atlas
 ---
 
 ## Lecture {#playback}
+
+Pour essayer la lecture, ouvrez `samples/animated_flag.glb`. Lancez un clip, mettez-le en pause, puis déplacez **Temps** manuellement : le drapeau doit changer de pose. Revenez à votre modèle une fois ces commandes vérifiées avec l'exemple.
 
 Lorsque la scène importée contient des clips, le panneau droit ajoute **Animations**. Choisissez un clip, activez **Lecture** et **Boucle**, déplacez **Temps** et modifiez **Vitesse**. **Afficher le squelette** superpose les nœuds d'os reconnus. Les transformations et sommets skinnés sont mis à jour pendant la lecture ; quatre influences d'os au maximum sont conservées par sommet.
 

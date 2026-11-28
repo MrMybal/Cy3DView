@@ -1,25 +1,41 @@
 ---
 id: installation
 title: Install and start
-description: Windows setup, portable use and first launch.
+description: Windows/Linux installers, autonomous portables and first launch.
 section: Start here
 parent: overview
 order: 1
-revision: 1
+revision: 5
+kind: guide
+previous: overview
+next: quickstart
 ---
 
 ## Install on Windows {#install}
 
-Download the Windows x64 setup or portable ZIP from the project's GitHub releases. For 0.6.0, the files are `Cy3DView-0.6.0-win64-setup.exe` and `Cy3DView-0.6.0-win64.zip`.
+Download `Cy3DView-0.8.0-win-x64-setup.exe` from the [release](https://github.com/MrMybal/Cy3DView/releases/tag/v0.8.0). Run the offline setup as your normal user. It offers English/French, installs into an empty folder and creates the selected shortcuts. Keep the complete installed tree, including `plugins/` and `_cyinstall/`.
 
-The installer offers English and French, installs for the current user without administrator rights, and adds a Start menu entry and an optional desktop shortcut. It offers file associations without replacing your chosen default program. To use the portable edition, extract the complete ZIP and run `Cy3DView.exe`; do not move the executable away from `plugins`.
+For an existing 0.6.0 installation or a local signed 0.7.0 build, follow [first migration](doc:updates#access). You need a graphics driver supporting **OpenGL 3.3 core**. Some virtual machines and remote sessions expose an older driver.
 
-You need a graphics driver with **OpenGL 3.3 core** support. Virtual machines and remote sessions may expose an older driver. Linux and macOS have source-build support but no installer attached to the 0.6.0 release. OpenGL is deprecated on macOS.
+## Linux x64 setup {#linux}
+
+Linux binaries target **Ubuntu 24.04 x64**, glibc 2.39 or later and compatible X11/OpenGL libraries. Choose one installed format and retain it for later updates:
+
+- **Per-user .run:** give `Cy3DView-0.8.0-linux-x64-setup.run` executable permission, then run it as your normal user. The first destination must be empty; the default is `~/.local/opt/Cy3DView-CyInstaller`.
+- **System .deb:** install the verified `Cy3DView-0.8.0-linux-x64.deb` with `sudo apt install ./Cy3DView-0.8.0-linux-x64.deb`. It installs under `/opt/mrmybal.cy3dview`. Package changes need administrator rights; checks and downloads use a user cache. Updates come from the verified GitHub `.deb`, installed locally by APT. No publisher APT repository is added.
+
+Do not replace a .run installation with a .deb in place. Keep preferences and models when moving between formats. macOS remains a source-build target without a CyInstaller package; system OpenGL is deprecated there.
+
+## Use an autonomous portable copy {#portable}
+
+Extract the complete `Cy3DView-0.8.0-win-x64-portable.zip` or `Cy3DView-0.8.0-linux-x64-portable.zip` into a writable folder. Start `Cy3DView.exe` or `Cy3DView`. Preserve `plugins/`, `_cyinstall/` and `CyInstallerUpdate` (with `.exe` on Windows). The portable archive needs no system registration and can be moved as a whole.
+
+Use **Updates** in the application or the bundled **CyInstallerUpdate** launcher. Each copy uses its own engine and state. `Cy3DView.ini`, the declared `UserData/` folders and additional unmanaged files are preserved during updates. Keep your models outside program-managed paths. Files named `*-portable-payload.zip` are updater inputs, not complete user distributions.
 
 ## Start and choose a language {#start}
 
-Open the program normally, pass a model on its command line, or drop a file onto its window. The sample folder contains a knot, PBR spheres, animation, points, splats and a USD scene.
+Open the program, pass a model on its command line or drop a file onto its window. Supplied examples include PBR spheres, animation, point clouds, splats and a USD scene. Follow the [first-model tutorial](doc:quickstart#open).
 
-Use the top-bar language selector. The preference is stored in `Cy3DView.ini` beside the executable; this directory needs write access to remember it. You can also start with `--language en` or `--language fr`.
+Choose the language in the top bar, or start with `--language en` / `--language fr`. Windows, .run and portable copies keep `Cy3DView.ini` beside the executable, preserving the existing layout. The machine-owned .deb keeps each user's preferences in `$XDG_CONFIG_HOME/Cy3DView/Cy3DView.ini`, normally `~/.config/Cy3DView/Cy3DView.ini`.
 
-Viewing does not need an account or connection. [Update checks](doc:updates#check) contact GitHub only when requested. Recent Blender files and Unreal assets need [external software](doc:formats#bridges), which is not bundled.
+Viewing needs no account or connection. Requested [update checks](doc:updates#check) contact the configured GitHub distribution through the local engine. Blender and Unreal adapters require their [external applications](doc:formats#bridges).

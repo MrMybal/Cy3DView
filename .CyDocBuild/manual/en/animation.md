@@ -2,12 +2,18 @@
 id: animation
 title: Animation and skeletons
 description: Select clips, scrub time and inspect skinning.
-section: Viewer
+section: Inspect a scene
 order: 13
-revision: 1
+revision: 2
+parent: formats
+kind: guide
+previous: materials
+next: uv-atlas
 ---
 
 ## Playback {#playback}
+
+To try playback, open `samples/animated_flag.glb`. Start a clip, pause it, then move **Time** manually: the flag should change pose. Return to your own model once these controls work with the sample.
 
 When the imported scene contains clips, the right panel adds **Animations**. Select a clip, toggle **Play** and **Loop**, scrub **Time**, and change **Speed**. **Show skeleton** overlays recognized bone nodes. Node transforms and skinned vertices update on playback; a maximum of four bone influences is retained per vertex.
 

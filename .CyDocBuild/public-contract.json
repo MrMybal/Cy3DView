@@ -1,0 +1,102 @@
+{
+  "animation": {
+    "anchors": [
+      "playback",
+      "export"
+    ],
+    "media": [
+      "timeline"
+    ]
+  },
+  "export": {
+    "anchors": [
+      "convert",
+      "formats"
+    ],
+    "media": []
+  },
+  "formats": {
+    "anchors": [
+      "mesh",
+      "points",
+      "bridges"
+    ],
+    "media": [
+      "clouds"
+    ]
+  },
+  "installation": {
+    "anchors": [
+      "install",
+      "linux",
+      "start"
+    ],
+    "media": []
+  },
+  "license": {
+    "anchors": [
+      "application",
+      "components"
+    ],
+    "media": []
+  },
+  "materials": {
+    "anchors": [
+      "studio",
+      "limits"
+    ],
+    "media": [
+      "pbr"
+    ]
+  },
+  "navigation": {
+    "anchors": [
+      "camera",
+      "explorer"
+    ],
+    "media": []
+  },
+  "overview": {
+    "anchors": [
+      "first-model",
+      "tasks"
+    ],
+    "media": [
+      "workspace"
+    ]
+  },
+  "plugins": {
+    "anchors": [
+      "install",
+      "developers"
+    ],
+    "media": []
+  },
+  "troubleshooting": {
+    "anchors": [
+      "opening",
+      "rendering",
+      "report"
+    ],
+    "media": []
+  },
+  "updates": {
+    "anchors": [
+      "access",
+      "check",
+      "recovery"
+    ],
+    "media": [
+      "update-dialog"
+    ]
+  },
+  "uv-atlas": {
+    "anchors": [
+      "generate",
+      "save"
+    ],
+    "media": [
+      "atlas"
+    ]
+  }
+}

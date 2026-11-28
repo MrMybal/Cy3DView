@@ -28,3 +28,6 @@ Cy3DView.ini
 *.tmp
 *.bak
 .pytest_cache/
+publisher.key
+*.private.key
+.cyinstaller/local/

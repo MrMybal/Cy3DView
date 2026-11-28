@@ -2,9 +2,13 @@
 id: materials
 title: Matériaux et éclairage
 description: Examiner les textures PBR et régler l'éclairage de studio.
-section: Visionneuse
+section: Examiner une scène
 order: 12
-sourceRevision: 1
+sourceRevision: 2
+parent: formats
+kind: guide
+previous: formats
+next: animation
 ---
 
 ## Studio et réglages des matériaux {#studio}
