@@ -16,12 +16,22 @@ A separate new portable copy can coexist with the old signed installation and is
 
 **Français :** une nouvelle copie portable distincte peut coexister avec l'installation signée. Pour une installation classique, sauvegardez les données, désinstallez l'ancienne installation par son moteur sans purge des fichiers utilisateur, puis lancez le nouveau setup dans une destination vide et restaurez préférences/plugins supplémentaires. Un second enregistrement classique du même identifiant est refusé. Ne transférez pas les métadonnées de confiance.
 
+## Installation directory
+
+The packaging correction follows the updated CyInstaller main integration guide and `AGENTS.md` from commit `d0d6ae2`. `app.name`, shortcut labels and the uninstall display name are **Cy3DView**. The user default is `{programs}/Cy3DView`: `%LOCALAPPDATA%/Programs/Cy3DView` on Windows, `~/.local/opt/Cy3DView` for .run. The existing parent, user scope, `app.id`, internal registration IDs, trust mode and data paths remain unchanged. `install.allow_custom_dir` stays `true`; users may select another writable folder. The native .deb retains `/opt/mrmybal.cy3dview`; use .run for a custom Linux destination.
+
+Changing this default does not relocate an existing installation. Normal updates retain its registered root, including an earlier suffixed root. To request a new location: independently back up preferences, additional plugins and local user folders; close the viewer; run its own `_cyinstall/cyinstall[.exe] --json uninstall` **without** `--clean` or `--include user_files`; preserve any remaining user files outside the program root; confirm the intended target is empty; run the trusted corrected setup; restore preferences/additional files. Keep the backup until verified. Never rename installed folders or rewrite receipts/registry. If the normal target contains a legacy installation, use that product's verified uninstall/migration before setup; do not invent a suffix to bypass occupied-target validation.
+
+**Français :** le dossier proposé est **Cy3DView**, sous le même parent, et l'emplacement reste personnalisable. Une installation existante garde son chemin enregistré, même avec un ancien suffixe. Un déplacement facultatif passe par une sauvegarde indépendante, la fermeture, la désinstallation par son propre moteur sans purge des données, puis une installation dans la cible vide et la restauration des préférences/plugins supplémentaires. Ne renommez pas le dossier et ne modifiez ni reçu ni registre. Libérez une ancienne destination occupée par sa procédure vérifiée avant le setup, sans suffixe de contournement. Le .deb conserve son emplacement géré ; .run permet un chemin personnalisé.
+
+Version 0.8.0 and its compiled binaries are unchanged. The release assets were repackaged together; an ordinary same-version check does not advertise a higher application version.
+
 ## First migration / Première migration
 
-Close both viewers. Keep an independent backup of `Cy3DView.ini` and additional plugins outside old/new program directories. Use the trusted offline setup in an empty destination, or extract the complete new portable archive separately. Existing models stay in their folders. The Windows helper copies preferences/additional plugin files without overwriting destination files or deleting the source:
+Close both viewers. Keep an independent backup of `Cy3DView.ini` and additional plugins outside old/new program directories. If the normal destination is occupied by the legacy application, uninstall/migrate it through its verified procedure before setup and preserve remaining user data independently. Confirm the target is empty. Alternatively extract a complete portable archive separately. Existing models stay in their folders. The Windows helper copies preferences/additional plugin files without overwriting destination files or deleting the source:
 
 ```powershell
-./tools/migrate_legacy.ps1 -LegacyDir 'C:/Old/Cy3DView' -InstallDir 'C:/New/Cy3DView-CyInstaller' -BackupDir 'C:/Backups/Cy3DView-migration'
+./tools/migrate_legacy.ps1 -LegacyDir 'C:/Old/Cy3DView' -InstallDir 'C:/New/Cy3DView' -BackupDir 'C:/Backups/Cy3DView-migration'
 ```
 
 Keep the old copy and backup until the new one works. A .run installation and native .deb use different ownership models: do not overwrite one with the other. Existing Windows/.run/portable preference paths remain beside the executable. The new machine-owned .deb uses `$XDG_CONFIG_HOME/Cy3DView/Cy3DView.ini` (normally `~/.config/Cy3DView/Cy3DView.ini`) per user.

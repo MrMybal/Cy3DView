@@ -4,7 +4,7 @@ title: Install and update with CyInstaller
 description: GitHub verification, migration, portable updates and startup recovery.
 section: Reference
 order: 31
-revision: 5
+revision: 6
 kind: guide
 previous: plugins
 next: troubleshooting
@@ -12,9 +12,15 @@ next: troubleshooting
 
 ## First managed installation {#access}
 
-Cy3DView 0.8.0 delegates installed and portable updates to CyInstaller. For an old 0.6.0 installation, close the viewer and back up `Cy3DView.ini` and additional plugins outside both application folders. Run the trusted new offline setup in an **empty, separate folder**, or extract the new complete portable archive separately. Copy the preferences and additional plugins without replacing bundled files; keep the old copy until the new one works. Models remain in their original folders.
+Cy3DView 0.8.0 delegates installed and portable updates to CyInstaller. For an old 0.6.0 installation, close the viewer and back up `Cy3DView.ini` and additional plugins outside the program directory. If the normal Cy3DView destination contains the legacy application, use its verified uninstaller first and preserve its data independently; confirm the target is available before starting the new setup. Do not add an installer suffix to bypass an occupied directory. A complete portable archive can instead be extracted separately. Restore preferences and additional plugins without replacing bundled files. Models stay in their original folders; keep the independent backup until the new copy works.
 
 A local 0.7.0 development installation may already trust an Ed25519 key. It **cannot switch back to GitHub mode through an ordinary update**. Try the trusted new portable archive in a distinct folder and transfer only preferences and additional plugins. To use a new regular installation instead, first back up the data and uninstall the old managed installation through its own engine **without purging user files**, then run the new setup in an empty folder and restore the preferences. CyInstaller refuses a second regular registration with the same application ID. Keep the independent backup until verified. Do not replace its receipt, engine or trust files to bypass this restriction.
+
+## Existing installation locations {#directory}
+
+The corrected 0.8.0 packaging changes the suggested folder for **new** Windows/.run installations to **Cy3DView**, with the same parent location and a custom-directory choice. It does not move installed copies or change their receipts. Normal updates continue in their registered directory, including an earlier suffixed path. Version 0.8.0 remains 0.8.0, so an ordinary update check does not offer this packaging correction as a higher application version.
+
+Moving an installed copy is optional. Back up `Cy3DView.ini`, additional plugins and local user folders outside both program roots, then close the viewer. Uninstall with that installation's own CyInstaller, keeping configuration/data and omitting **Clean**/user-file removal. Preserve any remaining user files independently, confirm the intended destination is empty, run the trusted corrected setup there and restore only the preferences/additional files. Keep the backup until checked. Do not rename an installed folder or edit its receipt/registry. Portable copies retain their separate supported move behavior.
 
 ## Check and update {#check}
 

@@ -36,6 +36,12 @@ def main():
     manifest=json.loads(a.manifest.read_text(encoding='utf-8'))
     if manifest['app']['id']!='mrmybal.cy3dview' or manifest.get('signing')!={'mode':'github'}:
         p.error('This release requires the permanent application identity and explicit GitHub mode.')
+    install=manifest.get('install',{})
+    if manifest['app']['name']!='Cy3DView' or install.get('allow_custom_dir') is not True:
+        p.error('Keep the real product name and allow the user to choose the installation directory.')
+    if any(path.replace('\\','/').rstrip('/').rsplit('/',1)[-1] not in ('Cy3DView','{app.name}')
+           for path in install.get('default_dir',{}).values()):
+        p.error('Default installation folders must use Cy3DView, without an installer suffix.')
     if (a.package_dir/'_cyinstall').exists():p.error('Use application-only input; the engine generates its own state.')
     version=a.version or re.search(r'project\(Cy3DView VERSION ([0-9.]+)',(root/'CMakeLists.txt').read_text()).group(1)
     output=a.output_dir or root/f'dist/CyInstaller/v{version}-{target}'

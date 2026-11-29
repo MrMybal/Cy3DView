@@ -4,7 +4,7 @@ title: Installer et mettre à jour avec CyInstaller
 description: Vérification GitHub, migration, mises à jour portables et récupération.
 section: Référence
 order: 31
-sourceRevision: 5
+sourceRevision: 6
 kind: guide
 previous: plugins
 next: troubleshooting
@@ -12,9 +12,15 @@ next: troubleshooting
 
 ## Première installation gérée {#access}
 
-Cy3DView 0.8.0 confie les mises à jour installées et portables à CyInstaller. Pour une ancienne installation 0.6.0, fermez le logiciel et sauvegardez `Cy3DView.ini` et les plugins supplémentaires hors des deux dossiers applicatifs. Lancez le nouveau setup hors ligne de confiance dans un **dossier distinct et vide**, ou extrayez séparément la nouvelle archive portable complète. Copiez préférences et plugins supplémentaires sans remplacer les fichiers fournis ; gardez l'ancienne copie jusqu'au bon fonctionnement de la nouvelle. Les modèles restent dans leurs dossiers d'origine.
+Cy3DView 0.8.0 confie les mises à jour installées et portables à CyInstaller. Pour une ancienne installation 0.6.0, fermez le logiciel et sauvegardez `Cy3DView.ini` et les plugins supplémentaires hors du dossier du programme. Si la destination normale de Cy3DView contient l'ancienne application, utilisez d'abord son désinstalleur vérifié et préservez ses données dans une sauvegarde indépendante ; vérifiez que la cible est disponible avant de lancer le nouveau setup. N'ajoutez pas un suffixe d'installeur pour contourner un dossier occupé. Une archive portable complète peut être extraite séparément. Restaurez préférences et plugins supplémentaires sans remplacer les fichiers fournis. Les modèles restent dans leurs dossiers d'origine ; gardez la sauvegarde indépendante jusqu'au bon fonctionnement de la nouvelle copie.
 
 Une installation locale de développement 0.7.0 peut déjà faire confiance à une clé Ed25519. Elle **ne peut pas revenir au mode GitHub par une mise à jour ordinaire**. Essayez la nouvelle archive portable de confiance dans un dossier distinct et transférez uniquement préférences et plugins supplémentaires. Pour une nouvelle installation classique, sauvegardez d'abord les données et désinstallez l'ancienne installation gérée par son propre moteur **sans purge des fichiers utilisateur**, puis lancez le nouveau setup dans un dossier vide et restaurez les préférences. CyInstaller refuse un second enregistrement classique du même identifiant applicatif. Gardez la sauvegarde indépendante jusqu'à vérification. Ne remplacez pas reçu, moteur ou fichiers de confiance pour contourner cette protection.
+
+## Emplacements des installations existantes {#directory}
+
+Le paquetage 0.8.0 corrigé propose **Cy3DView** comme dossier des **nouvelles** installations Windows/.run, avec le même dossier parent et un emplacement personnalisable. Il ne déplace pas les copies installées et ne modifie pas leurs reçus. Les mises à jour ordinaires continuent dans le dossier enregistré, même s'il porte un ancien suffixe. La version 0.8.0 reste 0.8.0 : une recherche ordinaire ne présente donc pas cette correction de paquetage comme une version applicative supérieure.
+
+Déplacer une installation reste facultatif. Sauvegardez `Cy3DView.ini`, les plugins supplémentaires et les dossiers utilisateur locaux hors des deux racines applicatives, puis fermez le logiciel. Désinstallez par le CyInstaller de cette installation en conservant configuration/données, sans **Nettoyage** ni suppression des fichiers utilisateur. Préservez séparément les fichiers utilisateur restants, vérifiez que la destination voulue est vide, lancez-y le setup corrigé de confiance et restaurez uniquement préférences/fichiers supplémentaires. Gardez la sauvegarde jusqu'à vérification. Ne renommez pas un dossier installé et ne modifiez ni reçu ni registre. Les copies portables gardent leur mécanisme distinct de déplacement pris en charge.
 
 ## Rechercher et mettre à jour {#check}
 

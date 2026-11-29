@@ -17,7 +17,7 @@ Generate the complete bilingual offline manual before the install step with `npm
 
 ## Distribution formats
 
-- `.run` installs per user, normally in `~/.local/opt/Cy3DView-CyInstaller`; first installation needs an empty folder. Preferences remain in `Cy3DView.ini` beside the executable.
+- `.run` installs per user, normally in `~/.local/opt/Cy3DView`; another writable folder can be selected. First installation needs an empty folder. Preferences remain in `Cy3DView.ini` beside the executable. Existing installations retain their registered root; relocation uses the [controlled uninstall/reinstall procedure](CYINSTALLER.md#installation-directory), without manual folder/receipt changes.
 - `.deb` installs machine-owned files under `/opt/mrmybal.cy3dview` and uses the user's normal XDG configuration directory. CyInstaller verifies the selected GitHub .deb, then delegates installation of that local file to APT. No publisher APT repository is configured; dependencies use the system's existing repositories. Keep the .deb format for updates.
 - The complete `*-portable.zip` contains its own engine, updater and relative state. Move the whole writable folder. Preferences remain beside the executable and are preserved. Additional unmanaged plugins and declared user folders survive updates/rollback. Do not use `*-portable-payload.zip` as an initial archive.
 

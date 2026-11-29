@@ -59,6 +59,8 @@ Ouvrez la [release 0.8.0](https://github.com/MrMybal/Cy3DView/releases/tag/v0.8.
 
 Lancez le setup hors ligne dans une destination vide ou extrayez entièrement le ZIP portable dans un dossier accessible en écriture. Gardez `plugins/`, `_cyinstall/` et l'updater fourni ensemble. L'édition portable se met à jour directement et reste autonome après déplacement du dossier complet. Le `*-portable-payload.zip` sert à l'updater, pas à la première installation.
 
+Les paquets 0.8.0 corrigés réutilisent les binaires applicatifs validés. Les nouvelles installations Windows/.run proposent **Cy3DView**, avec le même dossier parent et un emplacement personnalisable ; Program Files n'est pas imposé. Les installations existantes gardent leur chemin enregistré. Pour en déplacer une, suivez la [désinstallation/réinstallation contrôlée](docs/CYINSTALLER.md#installation-directory) avec sauvegarde indépendante des données. Ne renommez pas le dossier installé et ne modifiez pas son enregistrement. Une destination occupée par l'ancienne application doit d'abord être libérée par sa procédure prise en charge de désinstallation/migration.
+
 Le logiciel et son updater utilisent GitHub/HTTPS/SHA-256 **sans signature Ed25519**. Préférences et plugins supplémentaires sont conservés. Une ancienne version 0.6.0 demande un premier setup ou une archive dans un dossier distinct. Les installations locales 0.7.0 signées ne peuvent pas abaisser leur politique de confiance par mise à jour ordinaire : suivez le [guide de migration](docs/CYINSTALLER.md). Le .deb utilise APT pour installer un paquet local GitHub vérifié, sans ajouter de dépôt éditeur. Consultez le [guide Linux](docs/LINUX.md).
 
 ## Sources, compilation et bibliothèques nécessaires

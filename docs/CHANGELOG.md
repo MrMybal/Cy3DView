@@ -2,6 +2,8 @@
 
 ## 0.8.0 — 29 novembre 2026
 
+- Correction du dossier proposé et des raccourcis vers Cy3DView, avec emplacement personnalisable et conservation des chemins déjà enregistrés ; déplacement contrôlé documenté. Version et binaires applicatifs inchangés.
+
 - Moteur CyInstaller publié et mode GitHub explicite : HTTPS et SHA-256, sans signature de release ni clé à fournir.
 - Installateurs Windows x64 et Linux x64 (.run et .deb), ainsi que portables autonomes sur les deux systèmes.
 - Mises à jour et retour arrière propres à chaque copie portable après déplacement, avec conservation des préférences et données.

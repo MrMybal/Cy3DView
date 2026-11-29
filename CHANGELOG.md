@@ -2,6 +2,8 @@
 
 ## [0.8.0] - 2026-11-29
 
+- Correct packaging defaults and shortcut labels to Cy3DView, retain custom destinations and existing registered paths, and document controlled relocation. Application binaries and version are unchanged.
+
 - Update CyInstaller to the published 0.1.0 engine and explicitly select GitHub/HTTPS/SHA-256 verification, without release keys or signatures.
 - Add autonomous Windows/Linux portable releases with copy-local updater state and preserved preferences after moving.
 - Add Linux .run and .deb distributions; native Debian updates use verified local GitHub packages through APT without adding a publisher repository.
